@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Added
 
 - `bcpractice update` command. It checks PyPI for a newer release and upgrades the installation using whichever installer was used (pipx or pip). Source checkouts are pointed at `git pull` instead.
+- One-command installer for macOS and Linux: `curl -fsSL https://raw.githubusercontent.com/aaravjaichand/bcpractice/main/install.sh | bash`. It finds Python 3.10+, installs pipx if needed, and installs bcpractice; re-running it updates an existing install.
 
 ## [0.2.0] - 2026-07-21
 
