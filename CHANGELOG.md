@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- `bcpractice update` command. It checks PyPI for a newer release and upgrades the installation using whichever installer was used (pipx or pip). Source checkouts are pointed at `git pull` instead.
+- One-command installer for macOS and Linux: `curl -fsSL https://raw.githubusercontent.com/aaravjaichand/bcpractice/main/install.sh | bash`. It finds Python 3.10+, installs pipx if needed, and installs bcpractice; re-running it updates an existing install.
+
 ### Changed
 
 - Generated PDFs are restyled as an AP exam booklet: a cover page with AP-style directions, Times-like `newtx` fonts, one question per page with workspace distributed to fill the page, and running headers with the course and unit. This replaces the colored problem boxes, point values, and scoring table.

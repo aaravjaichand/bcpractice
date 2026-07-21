@@ -36,6 +36,12 @@ from .generator import (
 from .latex import render_latex
 from .pdf import check_latex_package_available, check_pdflatex_available, compile_pdf
 from .topics import UNITS, Topic, Unit, format_topic_display, format_unit_display
+from .update import (
+    detect_install_method,
+    fetch_latest_version,
+    parse_version,
+    upgrade_command,
+)
 
 app = typer.Typer(
     name="bcpractice",
@@ -492,6 +498,47 @@ def topics():
         for topic in unit.topics:
             bc_tag = " [BC]" if topic.bc_only else ""
             console.print(f"  {topic.id} {topic.name}{bc_tag}")
+
+
+@app.command()
+def update():
+    """Update bcpractice to the latest released version."""
+    with console.status("Checking for updates..."):
+        try:
+            latest = fetch_latest_version()
+        except RuntimeError as e:
+            console.print(f"[red]{e}[/red]")
+            raise typer.Exit(1)
+
+    if parse_version(latest) <= parse_version(__version__):
+        console.print(f"bcpractice {__version__} is up to date (latest release: {latest}).")
+        return
+
+    console.print(f"Update available: {__version__} -> {latest}")
+
+    method = detect_install_method()
+    if method == "source":
+        console.print(
+            "This bcpractice runs from a source checkout, so there is nothing to "
+            "download: update it with 'git pull' in the repository."
+        )
+        return
+
+    if method == "pipx" and not shutil.which("pipx"):
+        console.print(
+            "[red]This install is managed by pipx, but the pipx command was not "
+            "found. Update with: pipx upgrade bcpractice[/red]"
+        )
+        raise typer.Exit(1)
+
+    command = upgrade_command(method)
+    console.print(f"Running: {' '.join(command)}")
+    result = subprocess.run(command)
+    if result.returncode != 0:
+        console.print("[red]The upgrade command failed. See the output above.[/red]")
+        raise typer.Exit(1)
+
+    console.print(f"[green]Updated to bcpractice {latest}.[/green]")
 
 
 @app.command()
