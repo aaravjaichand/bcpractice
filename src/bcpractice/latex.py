@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from datetime import datetime
-from jinja2 import Template
 
 
 @dataclass
@@ -181,10 +180,10 @@ def sanitize_latex_content(text: str) -> str:
         "…": r"...",
         "—": r"---",
         "–": r"--",
-        "'": r"'",
-        "'": r"'",
-        """: r"``",
-        """: r"''",
+        "‘": r"`",
+        "’": r"'",
+        "“": r"``",
+        "”": r"''",
     }
 
     for old, new in simple_replacements.items():
@@ -303,17 +302,6 @@ def render_latex(
 
         context["sections"].append(section_data)
 
-    # Use custom delimiters to avoid conflicts with LaTeX
-    template = Template(
-        LATEX_TEMPLATE,
-        variable_start_string="<<",
-        variable_end_string=">>",
-        block_start_string="<<#",
-        block_end_string=">>",
-        comment_start_string="<<--",
-        comment_end_string="-->>",
-    )
-
     # Manual rendering since Jinja2 doesn't have mustache-style sections
     # We'll do simple string replacement for this template
     return render_template_manual(LATEX_TEMPLATE, context)
@@ -324,7 +312,10 @@ def render_template_manual(template: str, context: dict) -> str:
 
     # Sanitize all text content first (but NOT tikz_graph - it's raw LaTeX)
     for section in context.get("sections", []):
-        section["title"] = sanitize_latex_content(section.get("title", ""))
+        # Titles are plain text; a raw & would break the score table's tabular
+        section["title"] = re.sub(
+            r"(?<!\\)&", r"\\&", sanitize_latex_content(section.get("title", ""))
+        )
         for problem in section.get("problems", []):
             problem["content"] = sanitize_latex_content(problem.get("content", ""))
             problem["title"] = sanitize_latex_content(problem.get("title", ""))
@@ -343,9 +334,9 @@ def render_template_manual(template: str, context: dict) -> str:
             if len(parts) == 2:
                 letter = parts[0]  # "Section A"
                 topic = parts[1]   # "Riemann Sums & Approximations"
-                # Truncate topic if too long
+                # Truncate topic if too long (avoid cutting an escape in half)
                 if len(topic) > 30:
-                    topic = topic[:27] + "..."
+                    topic = topic[:27].rstrip("\\") + "..."
                 display_title = f"{letter}: {topic}"
         sections_table += f"{display_title} & {section['points']} & \\hspace{{1.5cm}} \\\\\n\\hline\n"
 
