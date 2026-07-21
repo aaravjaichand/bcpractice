@@ -24,17 +24,25 @@ A command line tool that generates AP Calculus BC practice problem sets as print
 
 ## Installation
 
-The recommended installer is [pipx](https://pipx.pypa.io/), which keeps the tool isolated from your system Python.
+### macOS and Linux
 
-macOS (Homebrew is used only to install pipx):
+One command:
 
 ```bash
-brew install pipx
+curl -fsSL https://raw.githubusercontent.com/aaravjaichand/bcpractice/main/install.sh | bash
+```
+
+The script finds Python, installs [pipx](https://pipx.pypa.io/) if needed (so the tool stays isolated from your system Python), and installs bcpractice. Re-running it updates an existing install to the latest version.
+
+Prefer to run the steps yourself? The script is equivalent to:
+
+```bash
+brew install pipx        # macOS; on Linux: python -m pip install --user pipx
 pipx ensurepath
 pipx install bcpractice
 ```
 
-Windows and Linux:
+### Windows
 
 ```bash
 python -m pip install --user pipx
