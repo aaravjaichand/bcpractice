@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import tempfile
@@ -44,7 +43,7 @@ def compile_pdf(latex_content: str, output_dir: Path | None = None) -> Path:
         try:
             # Run twice for proper references
             for _ in range(2):
-                result = subprocess.run(
+                subprocess.run(
                     [
                         "pdflatex",
                         "-interaction=nonstopmode",
@@ -78,7 +77,7 @@ def compile_pdf(latex_content: str, output_dir: Path | None = None) -> Path:
                     ]
                     if errors:
                         raise RuntimeError(
-                            f"LaTeX compilation failed:\n" + "\n".join(errors[:5])
+                            "LaTeX compilation failed:\n" + "\n".join(errors[:5])
                         )
                 raise RuntimeError("PDF compilation failed - no output file generated")
 

@@ -1,174 +1,123 @@
-<div align="center">
-
 # bcpractice
 
-**AI-powered AP Calculus BC practice problem generator**
+A command line tool that generates AP Calculus BC practice problem sets as print-ready PDFs. You pick the units or topics, choose a length, and an AI model writes free-response problems in the style of the AP exam, complete with graphs, point values, and a scoring table.
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-[![PyPI](https://img.shields.io/pypi/v/bcpractice.svg)](https://pypi.org/project/bcpractice/)
+[![PyPI](https://img.shields.io/pypi/v/bcpractice)](https://pypi.org/project/bcpractice/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Generate exam-quality practice sets in seconds. Select your topics, choose your length, get a professional PDF.
+## Requirements
 
-[Installation](#installation) • [Quick Start](#quick-start) • [Features](#features) • [Topics](#topic-coverage)
+1. **Python 3.10 or newer.**
+2. **A LaTeX distribution** providing the `pdflatex` command. Without it, bcpractice can still generate a `.tex` file, but not a PDF.
 
-</div>
+   | Platform | Install command |
+   |----------|-----------------|
+   | macOS | `brew install --cask mactex-no-gui` |
+   | Ubuntu/Debian | `sudo apt install texlive-latex-extra` |
+   | Windows | [MiKTeX](https://miktex.org/download) |
 
----
-
-## Why bcpractice?
-
-Preparing for the AP Calculus BC exam requires extensive practice. Creating quality problem sets manually is time-consuming. **bcpractice** solves this by leveraging AI to generate diverse, curriculum-aligned problems instantly.
-
-- **Instant generation** — Full practice sets in under a minute
-- **Exam-authentic** — Problems mirror actual AP free-response format
-- **Complete curriculum** — All 10 units, 111 topics covered
-- **Print-ready PDFs** — Professional LaTeX formatting with score tables and workspace
+3. **One of the following**, for problem generation:
+   - A Claude account (any paid plan) with [Claude Code](https://code.claude.com/docs/en/overview) installed. No API key needed.
+   - An [Anthropic API key](https://platform.claude.com/settings/keys).
+   - An [OpenAI API key](https://platform.openai.com/api-keys).
 
 ## Installation
 
-### macOS
+The recommended installer is [pipx](https://pipx.pypa.io/), which keeps the tool isolated from your system Python.
 
-**Step 1: Install Homebrew** (skip if you already have it)
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
+macOS (Homebrew is used only to install pipx):
 
-After installation, add Homebrew to your PATH (Apple Silicon Macs):
-```bash
-echo >> ~/.zprofile
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-eval "$(/opt/homebrew/bin/brew shellenv)"
-```
-
-Verify it works:
-```bash
-brew --version
-```
-
-**Step 2: Install pipx**
 ```bash
 brew install pipx
 pipx ensurepath
-```
-
-Add pipx's bin directory to your PATH:
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zprofile
-source ~/.zprofile
-```
-
-**Step 3: Install bcpractice**
-```bash
 pipx install bcpractice
 ```
 
-Verify it works:
+Windows and Linux:
+
 ```bash
-bcpractice --help
-```
-
-### Windows
-
-**Step 1: Install Python** (if you haven't already)
-
-Download from [python.org](https://www.python.org/downloads/). During installation, check "Add Python to PATH".
-
-**Step 2: Install bcpractice**
-
-Open Command Prompt or PowerShell:
-
-**Option 1: pipx (Recommended)**
-```bash
-pip install pipx
-pipx ensurepath
-```
-Restart your terminal, then:
-```bash
+python -m pip install --user pipx
+python -m pipx ensurepath
 pipx install bcpractice
 ```
 
-**Option 2: pip**
-```bash
-pip install bcpractice
-```
-If you get "command not found" after installing, run with:
-```bash
-python -m bcpractice generate
-```
+Plain pip also works: `pip install bcpractice`. If the `bcpractice` command is not found after a pip install, run it as `python -m bcpractice`.
 
-### Requirements
+## Setup
 
-- **Python 3.9+**
-- **LaTeX distribution** (for PDF compilation):
-
-  | Platform | Command |
-  |----------|---------|
-  | macOS | `brew install --cask mactex` |
-  | Ubuntu/Debian | `sudo apt install texlive-full` |
-  | Windows | [MiKTeX](https://miktex.org/download) |
-
-- **API Key** — OpenAI or Anthropic (bring your own)
-
-## Quick Start
-
-### 1. Configure your API key
+Run the interactive setup and follow the prompts:
 
 ```bash
 bcpractice setup
 ```
 
-Select your provider (OpenAI or Anthropic) and enter your API key. Configuration is stored locally in `~/.bcpractice/`.
+You will be asked how to authenticate, then which model to use.
 
-### 2. Generate problems
+### Option 1: Claude account (recommended)
+
+Sign in once with your Claude account and bcpractice uses it directly. There is no API key to create or paste. Generation counts against your Claude plan usage.
+
+1. Install Claude Code if you do not have it: `npm install -g @anthropic-ai/claude-code`
+2. Sign in: `claude /login`
+3. Run `bcpractice setup` and choose "Claude account".
+
+Setup verifies the sign-in with a small test request. If Claude Code is installed but not signed in, setup offers to launch the login for you.
+
+Note: if the `ANTHROPIC_API_KEY` environment variable is set, the Claude Code runtime uses it instead of your account sign-in, and generation bills that key. Setup and `bcpractice status` warn you when this applies.
+
+### Option 2: API key
+
+Choose "Anthropic API key" or "OpenAI API key" during setup and paste your key. The key is validated before it is saved, and stored in `~/.bcpractice/config.json` with owner-only permissions.
+
+### Option 3: Environment variables
+
+You can skip setup entirely by exporting a key:
+
+```bash
+export ANTHROPIC_API_KEY="sk-ant-..."
+# or
+export OPENAI_API_KEY="sk-..."
+```
+
+bcpractice infers the provider from whichever variable is set and uses that provider's default model.
+
+## Usage
 
 ```bash
 bcpractice generate
 ```
 
-Follow the interactive prompts to:
-1. Select topics (by unit or individual topics)
-2. Choose length (Quick / Medium / Full)
-3. Receive your PDF
+The command walks you through topic selection (by unit or by individual topic) and set length, then generates the problems and compiles a PDF into the current directory.
 
-### 3. Start practicing
+Options:
 
-Your PDF includes:
-- Cover page with name/date fields
-- Organized sections by technique
-- Point values for each problem
-- Adequate workspace for solutions
+```bash
+bcpractice generate --length quick          # quick (5-8), medium (12-15), or full (20-25) problems
+bcpractice generate --output ~/practice     # write the PDF somewhere else
+bcpractice generate --model claude-opus-4-8 # override the configured model for one run
+```
 
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| **Flexible Selection** | Choose entire units or cherry-pick specific topics |
-| **Three Lengths** | Quick (5-8), Medium (12-15), or Full (20-25) problems |
-| **Smart Sectioning** | Problems organized by technique (Riemann Sums, FTC, etc.) |
-| **Graph Support** | Auto-generated TikZ graphs for visual problems |
-| **Difficulty Mix** | ~30% basic, ~50% moderate, ~20% challenging |
-| **Multi-part Problems** | Complex problems with labeled parts (a, b, c...) |
+If `pdflatex` is missing, bcpractice tells you before any generation happens and offers to save a `.tex` file instead.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
-| `bcpractice setup` | Configure API provider and key |
-| `bcpractice generate` | Generate a new practice set |
-| `bcpractice topics` | List all available topics |
-| `bcpractice reset` | Clear saved configuration |
+| `bcpractice setup` | Configure authentication and model choice |
+| `bcpractice generate` | Generate a practice problem set |
+| `bcpractice topics` | List all available units and topics |
+| `bcpractice status` | Show provider, auth source, model, and pdflatex status |
+| `bcpractice reset` | Remove the saved configuration |
+| `bcpractice --version` | Print the installed version |
 
-### Options
+## Configuration
 
-```bash
-bcpractice generate --output ./exams    # Custom output directory
-bcpractice generate --length quick      # Skip length prompt
-```
+Settings live in `~/.bcpractice/config.json`, created with permissions 600 (owner read and write only). It stores the provider, the chosen model, and, for the API key options, the key itself. The Claude account option stores no credentials; authentication is handled by Claude Code.
 
-## Topic Coverage
+## Topic coverage
 
-Full AP Calculus BC curriculum based on the College Board Course and Exam Description.
+The full AP Calculus BC curriculum from the College Board Course and Exam Description, 111 topics across 10 units.
 
 | Unit | Name | Topics |
 |:----:|------|:------:|
@@ -183,72 +132,24 @@ Full AP Calculus BC curriculum based on the College Board Course and Exam Descri
 | 9 | Parametric, Polar, and Vector Functions | 9 |
 | 10 | Infinite Sequences and Series | 15 |
 
-> Topics marked **[BC]** are exclusive to Calculus BC and not covered in AB.
+Topics marked [BC] in `bcpractice topics` are exclusive to Calculus BC and not covered in AB.
 
-## Configuration
+## Troubleshooting
 
-### Environment Variables
+**"pdflatex was not found"**: install a LaTeX distribution (see Requirements). On macOS, MacTeX installs into `/Library/TeX/texbin`; open a new terminal after installing so the PATH change takes effect.
 
-Skip `bcpractice setup` by setting environment variables:
+**"Claude Code is not signed in"**: run `claude /login` and complete the browser sign-in, then retry. `bcpractice status` shows the current authentication state.
 
-```bash
-# OpenAI
-export OPENAI_API_KEY="sk-..."
+**Generation bills my API key instead of my Claude plan**: unset `ANTHROPIC_API_KEY` in your shell. The Claude Code runtime prefers an API key from the environment over your account sign-in.
 
-# Anthropic
-export ANTHROPIC_API_KEY="sk-ant-..."
-```
+**"usage limit has been reached"**: your Claude plan's usage window is exhausted. Wait for it to reset, or switch to an API key with `bcpractice setup`.
 
-### Config Location
+**"rejected your API key"**: the stored key is invalid or expired. Run `bcpractice setup` again with a fresh key.
 
-Configuration is stored at `~/.bcpractice/config.json` with restricted permissions (600).
-
-## Example Output
-
-Generated PDFs feature:
-
-```
-┌─────────────────────────────────────────┐
-│           BC Calculus                   │
-│        Practice Problems                │
-│     Unit 6: Integration                 │
-├─────────────────────────────────────────┤
-│  Name: _____________  Date: _________   │
-│                                         │
-│  ┌─────────────────────────────────┐    │
-│  │ Instructions                    │    │
-│  │ • 13 problems (52 points)       │    │
-│  │ • No calculator unless marked   │    │
-│  │ • Show all work                 │    │
-│  └─────────────────────────────────┘    │
-│                                         │
-│  Section A: Riemann Sums     12 pts     │
-│  Section B: FTC              20 pts     │
-│  Section C: U-Substitution   20 pts     │
-│  ───────────────────────────────────    │
-│  TOTAL                       52 pts     │
-└─────────────────────────────────────────┘
-```
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, open an issue first to discuss what you'd like to change.
+**`bcpractice: command not found`** after `pip install`: your Python scripts directory is not on PATH. Use `python -m bcpractice`, or install with pipx instead.
 
 ## License
 
-[MIT](LICENSE) — Use it freely.
+MIT. See [LICENSE](LICENSE).
 
-## Acknowledgments
-
-- Curriculum structure: [College Board AP Calculus BC](https://apcentral.collegeboard.org/courses/ap-calculus-bc)
-- Topic organization: [FlippedMath](https://calculus.flippedmath.com)
-
----
-
-<div align="center">
-
-**[Report Bug](https://github.com/aaravjaichand/bcpractice/issues)** • **[Request Feature](https://github.com/aaravjaichand/bcpractice/issues)**
-
-Made for students, by a student.
-
-</div>
+Curriculum structure follows the College Board AP Calculus BC Course and Exam Description. Problem styling is inspired by the practice materials at FlippedMath.
