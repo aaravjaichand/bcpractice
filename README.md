@@ -1,6 +1,6 @@
 # bcpractice
 
-A command line tool that generates AP Calculus BC practice problem sets as print-ready PDFs. You pick the units or topics, choose a length, and an AI model writes free-response problems in the style of the AP exam, complete with graphs, point values, and a scoring table.
+A command line tool that generates AP Calculus BC practice problem sets as print-ready PDFs. You pick the units or topics, choose a length, and an AI model writes free-response problems in the style of the AP exam. The PDF is laid out like a real exam booklet: a cover page with AP-style directions, one question per page, and blank workspace under each part.
 
 [![PyPI](https://img.shields.io/pypi/v/bcpractice)](https://pypi.org/project/bcpractice/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
@@ -14,8 +14,10 @@ A command line tool that generates AP Calculus BC practice problem sets as print
    | Platform | Install command |
    |----------|-----------------|
    | macOS | `brew install --cask mactex-no-gui` |
-   | Ubuntu/Debian | `sudo apt install texlive-latex-extra` |
+   | Ubuntu/Debian | `sudo apt install texlive-latex-extra texlive-fonts-extra` |
    | Windows | [MiKTeX](https://miktex.org/download) |
+
+   The PDF uses the Times-like `newtx` fonts for the AP exam look (included in the installs above). If your LaTeX installation doesn't have them, bcpractice falls back to the standard LaTeX fonts automatically.
 
 3. **One of the following**, for problem generation:
    - A Claude account (any paid plan) with [Claude Code](https://code.claude.com/docs/en/overview) installed. No API key needed.

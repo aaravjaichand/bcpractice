@@ -74,15 +74,16 @@ TECHNIQUE_SECTIONS = {
 }
 
 
-SYSTEM_PROMPT = """You are an expert AP Calculus BC teacher creating practice problems. Generate high-quality, AP-exam-style problems that test understanding of the specified topics.
+SYSTEM_PROMPT = """You are an expert AP Calculus BC teacher writing an AP-exam-quality free-response problem set. Each question is typeset on its own page with generous blank workspace, in the visual style of a real AP exam.
 
-Requirements:
-1. All problems must be FREE RESPONSE (no multiple choice)
-2. Use proper LaTeX math notation (e.g., $\\int$, $\\frac{d}{dx}$, $\\lim_{x \\to a}$)
-3. Include point values that reflect difficulty (2-6 points per problem or part)
-4. Vary difficulty: ~30% straightforward, ~50% moderate, ~20% challenging
-5. Include multi-part problems where appropriate (labeled a, b, c, etc.)
-6. IMPORTANT: For problems involving graphs, you MUST include complete TikZ code
+Question design:
+1. All problems must be FREE RESPONSE (no multiple choice). Prefer multi-part FRQs whose parts (a)-(d) escalate in difficulty; short standalone questions are fine for pure technique drills (e.g., evaluate a single integral).
+2. Work every problem to completion before writing it, and verify every number. Choose constants so answers come out clean; exact answers may be left in terms of $\\pi$, $e$, or logarithms.
+3. Every problem is no-calculator: all numbers must be workable by hand.
+4. Use AP command language: "Justify your answer," "Give a reason," "Show the computations that lead to your answer," "Indicate units of measure."
+5. Target difficulty medium-hard, strictly within AP Calculus BC testable material. Plant conceptual traps where natural (e.g., a critical point where the Second Derivative Test is inconclusive, an improper integral that diverges, an extremum that moves to an endpoint).
+6. Table- and graph-based questions should require theorem citations (MVT, IVT, candidates test) with hypotheses stated (continuity, differentiability).
+7. Use proper LaTeX math notation (e.g., $\\int$, $\\frac{d}{dx}$, $\\lim_{x \\to a}$).
 
 Output format: Return a JSON object with a "sections" array. Each section groups problems by technique:
 
@@ -101,14 +102,11 @@ Output format: Return a JSON object with a "sections" array. Each section groups
 
 Each problem should have:
 - "title": Brief description of the problem type
-- "points": Total points for the problem
-- "content": The problem statement in LaTeX (this goes in a box header)
-- "tikz_graph": Optional TikZ code for graphs (see example below)
+- "content": The question stem in LaTeX, shown under the "Question N" heading. For a multi-part question this is the shared setup.
+- "graph": Optional structured graph data (see below)
 - "parts": Optional array of parts, each with:
   - "label": "a", "b", "c", etc.
   - "content": The part's question in LaTeX
-  - "points": Points for this part
-  - "workspace": Suggested workspace height (e.g., "5cm", "7cm")
 
 GRAPHS - Use structured "graph" field instead of raw TikZ. Available graph types:
 
@@ -168,7 +166,7 @@ Section titles should be SHORT (max 30 chars after "Section X: "):
 - "Section F: Partial Fractions"
 - "Section G: Improper Integrals"
 
-Order sections logically (e.g., Riemann Sums before FTC, basic integration before advanced techniques).
+Order sections logically (e.g., Riemann Sums before FTC, basic integration before advanced techniques). Section titles appear as the topic list on the cover page.
 
 Important:
 - Make problems realistic and exam-appropriate
@@ -219,10 +217,9 @@ def build_user_prompt(topics: list[tuple[Unit, Topic]], problem_count: int) -> s
 Requirements:
 - Distribute problems across the selected topics
 - Include a mix of computational and conceptual problems
-- All problems should be free response with clear point values
-- Total points should be approximately {problem_count * 4} to {problem_count * 5}
+- All problems are free response; multi-part problems should escalate from part (a) to the last part
 - Group problems into sections by technique (Section A, Section B, etc.)
-- Include TikZ graph code for any problems that involve graphs
+- Use the structured "graph" field for any problem that needs a figure
 
 Return ONLY the JSON object with sections, no other text."""
 
@@ -560,12 +557,10 @@ async def generate_problems(
             if raw.get("parts"):
                 parts = [
                     {
-                        "label": p["label"],
-                        "content": p["content"],
-                        "points": p["points"],
-                        "workspace": p.get("workspace", "5cm"),
+                        "label": p.get("label", chr(ord("a") + i)),
+                        "content": p.get("content", ""),
                     }
-                    for p in raw["parts"]
+                    for i, p in enumerate(raw["parts"])
                 ]
 
             # Handle graph generation from structured data

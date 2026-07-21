@@ -103,3 +103,16 @@ def check_pdflatex_available() -> bool:
         return True
     except (FileNotFoundError, subprocess.TimeoutExpired):
         return False
+
+
+def check_latex_package_available(package: str) -> bool:
+    """Check if a LaTeX package file (e.g. 'newtxtext.sty') is installed."""
+    try:
+        result = subprocess.run(
+            ["kpsewhich", package],
+            capture_output=True,
+            timeout=5,
+        )
+        return result.returncode == 0 and bool(result.stdout.strip())
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return False
