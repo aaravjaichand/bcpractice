@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `bcpractice update` command. It checks PyPI for a newer release and upgrades the installation using whichever installer was used (pipx or pip). Source checkouts are pointed at `git pull` instead.
+
 ## [0.2.0] - 2026-07-21
 
 ### Added
