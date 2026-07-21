@@ -108,6 +108,7 @@ If `pdflatex` is missing, bcpractice tells you before any generation happens and
 | `bcpractice generate` | Generate a practice problem set |
 | `bcpractice topics` | List all available units and topics |
 | `bcpractice status` | Show provider, auth source, model, and pdflatex status |
+| `bcpractice update` | Update bcpractice to the latest released version |
 | `bcpractice reset` | Remove the saved configuration |
 | `bcpractice --version` | Print the installed version |
 
