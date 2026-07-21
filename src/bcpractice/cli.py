@@ -33,8 +33,8 @@ from .generator import (
     validate_claude_code,
     validate_openai_key,
 )
-from .latex import render_template_manual
-from .pdf import check_pdflatex_available, compile_pdf
+from .latex import render_latex
+from .pdf import check_latex_package_available, check_pdflatex_available, compile_pdf
 from .topics import UNITS, Topic, Unit, format_topic_display, format_unit_display
 
 app = typer.Typer(
@@ -399,37 +399,14 @@ def generate(
 
         progress.update(task, description="Rendering LaTeX...")
 
-        # Render LaTeX
-        topics_header = generate_topics_header(selected_topics)
-        topics_subtitle = generate_topics_subtitle(selected_topics)
-
-        latex_content = render_template_manual(
-            "",  # Template is built inside the function
-            {
-                "topics_header": topics_header,
-                "topics_subtitle": topics_subtitle,
-                "total_problems": sum(len(s.problems) for s in sections),
-                "total_points": sum(s.points for s in sections),
-                "sections": [
-                    {
-                        "title": s.title,
-                        "subtitle": s.subtitle,
-                        "points": s.points,
-                        "problems": [
-                            {
-                                "number": p.number,
-                                "title": p.title,
-                                "points": p.points,
-                                "content": p.content,
-                                "parts": p.parts or [],
-                                "tikz_graph": p.tikz_graph,
-                            }
-                            for p in s.problems
-                        ],
-                    }
-                    for s in sections
-                ],
-            },
+        # Render LaTeX. Use the newtx (Times-like) fonts when the local TeX
+        # installation has them; when only writing a .tex file, keep them in.
+        use_newtx = tex_only or check_latex_package_available("newtxtext.sty")
+        latex_content = render_latex(
+            sections,
+            topics_header=generate_topics_header(selected_topics),
+            topics_subtitle=generate_topics_subtitle(selected_topics),
+            use_newtx=use_newtx,
         )
 
         if tex_only:

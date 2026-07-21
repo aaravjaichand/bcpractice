@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Generated PDFs are restyled as an AP exam booklet: a cover page with AP-style directions, Times-like `newtx` fonts, one question per page with workspace distributed to fill the page, and running headers with the course and unit. This replaces the colored problem boxes, point values, and scoring table.
+- Graphs are restyled to match: black curves on a light gray grid with axis lines through the origin.
+- The generation prompt now asks for AP-exam-quality FRQs: parts (a)-(d) that escalate in difficulty, AP command language ("Justify your answer"), clean no-calculator numbers, and theorem citations on table and graph questions.
+- If the `newtx` fonts are not installed, bcpractice falls back to the standard LaTeX fonts instead of failing to compile.
+
 ## [0.2.0] - 2026-07-21
 
 ### Added

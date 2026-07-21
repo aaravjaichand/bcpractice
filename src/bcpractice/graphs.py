@@ -1,8 +1,22 @@
-"""TikZ graph templates for reliable graph generation."""
+"""TikZ graph templates for reliable graph generation.
+
+All graphs follow the AP exam look: black curves, axis lines through the
+origin, a light gray grid, and small tick labels.
+"""
 
 from __future__ import annotations
 
 import math
+
+# Shared pgfplots axis options for the AP exam style
+AXIS_STYLE = (
+    "    axis lines=middle,\n"
+    "    grid=both,\n"
+    "    grid style={line width=0.2pt, draw=gray!35},\n"
+    "    tick label style={font=\\footnotesize},\n"
+    "    xlabel style={anchor=west},\n"
+    "    ylabel style={anchor=south},\n"
+)
 
 
 def slope_field(
@@ -87,27 +101,24 @@ def slope_field_filled(
                 segments.append((x1, y1, x2, y2))
 
     # Build TikZ
-    tikz = f"""\\begin{{tikzpicture}}[scale=0.7]
+    tikz = f"""\\begin{{tikzpicture}}
 \\begin{{axis}}[
-    axis lines=middle,
-    xlabel={{$x$}},
+{AXIS_STYLE}    xlabel={{$x$}},
     ylabel={{$y$}},
     xmin={xmin - 0.5}, xmax={xmax + 0.5},
     ymin={ymin - 0.5}, ymax={ymax + 0.5},
     xtick={{{int(xmin)},...,{int(xmax)}}},
     ytick={{{int(ymin)},...,{int(ymax)}}},
-    grid=major,
-    grid style={{gray!30}},
-    width=10cm,
-    height=8cm,
+    width=3.4in,
+    height=3.0in,
     title={{$\\dfrac{{dy}}{{dx}} = {equation}$}},
-    title style={{at={{(0.5,1.02)}}, anchor=south}},
+    title style={{at={{(0.5,1.02)}}, anchor=south, font=\\small}},
 ]
 """
 
     # Add each slope segment as a simple line plot
     for x1, y1, x2, y2 in segments:
-        tikz += f"\\addplot[blue, thick] coordinates {{({x1:.3f},{y1:.3f}) ({x2:.3f},{y2:.3f})}};\n"
+        tikz += f"\\addplot[black, line width=0.8pt] coordinates {{({x1:.3f},{y1:.3f}) ({x2:.3f},{y2:.3f})}};\n"
 
     tikz += """\\end{axis}
 \\end{tikzpicture}"""
@@ -134,24 +145,21 @@ def slope_field_simple(
         for y in range(int(ymin), int(ymax) + 1):
             points.append(f"({x},{y})")
 
-    return f"""\\begin{{tikzpicture}}[scale=0.7]
+    return f"""\\begin{{tikzpicture}}
 \\begin{{axis}}[
-    axis lines=middle,
-    xlabel={{$x$}},
+{AXIS_STYLE}    xlabel={{$x$}},
     ylabel={{$y$}},
     xmin={xmin - 0.5}, xmax={xmax + 0.5},
     ymin={ymin - 0.5}, ymax={ymax + 0.5},
     xtick={{{int(xmin)},...,{int(xmax)}}},
     ytick={{{int(ymin)},...,{int(ymax)}}},
-    grid=major,
-    grid style={{gray!30}},
-    width=10cm,
-    height=8cm,
+    width=3.4in,
+    height=3.0in,
     title={{$\\dfrac{{dy}}{{dx}} = {equation}$}},
-    title style={{at={{(0.5,1.02)}}, anchor=south}},
+    title style={{at={{(0.5,1.02)}}, anchor=south, font=\\small}},
 ]
 % Grid points for slope field
-\\addplot[only marks, mark=o, mark size=1.5pt, black!50] coordinates {{
+\\addplot[only marks, mark=o, mark size=1.5pt, gray!60] coordinates {{
 {" ".join(points)}
 }};
 \\end{{axis}}
@@ -196,23 +204,20 @@ def piecewise_linear(
     # Build coordinate string
     coords = " ".join([f"({p[0]},{p[1]})" for p in points])
 
-    tikz = f"""\\begin{{tikzpicture}}[scale=0.75]
+    tikz = f"""\\begin{{tikzpicture}}
 \\begin{{axis}}[
-    axis lines=middle,
-    xlabel={{${xlabel}$}},
+{AXIS_STYLE}    xlabel={{${xlabel}$}},
     ylabel={{${ylabel}$}},
     xmin={xmin}, xmax={xmax},
     ymin={ymin}, ymax={ymax},
-    grid=major,
-    grid style={{gray!30}},
-    width=10cm,
-    height=6cm,
+    width=3.9in,
+    height=2.7in,
 ]
-\\addplot[thick, blue, mark=none] coordinates {{ {coords} }};
+\\addplot[black, line width=1.1pt, mark=none] coordinates {{ {coords} }};
 """
 
     if show_points:
-        tikz += f"\\addplot[only marks, mark=*, blue, mark size=2pt] coordinates {{ {coords} }};\n"
+        tikz += f"\\addplot[only marks, mark=*, black, mark size=1.6pt] coordinates {{ {coords} }};\n"
 
     tikz += """\\end{axis}
 \\end{tikzpicture}"""
@@ -233,7 +238,7 @@ def function_plot(
         functions: List of dicts with keys:
             - "expr": pgfmath expression (e.g., "x^2", "sin(deg(x))")
             - "domain": (xmin, xmax) for this function
-            - "color": optional color (default "blue")
+            - "color": optional color (default "black")
             - "label": optional label for legend
         x_range: (xmin, xmax) for axis
         y_range: (ymin, ymax) for axis
@@ -241,17 +246,14 @@ def function_plot(
     xmin, xmax = x_range
     ymin, ymax = y_range
 
-    tikz = f"""\\begin{{tikzpicture}}[scale=0.75]
+    tikz = f"""\\begin{{tikzpicture}}
 \\begin{{axis}}[
-    axis lines=middle,
-    xlabel={{${xlabel}$}},
+{AXIS_STYLE}    xlabel={{${xlabel}$}},
     ylabel={{${ylabel}$}},
     xmin={xmin}, xmax={xmax},
     ymin={ymin}, ymax={ymax},
-    grid=major,
-    grid style={{gray!30}},
-    width=10cm,
-    height=6cm,
+    width=3.9in,
+    height=2.7in,
     samples=100,
 ]
 """
@@ -259,9 +261,9 @@ def function_plot(
     for func in functions:
         expr = func.get("expr", "x")
         domain = func.get("domain", (xmin, xmax))
-        color = func.get("color", "blue")
+        color = func.get("color", "black")
 
-        tikz += f"\\addplot[thick, {color}, domain={domain[0]}:{domain[1]}] {{{expr}}};\n"
+        tikz += f"\\addplot[{color}, line width=1.1pt, domain={domain[0]}:{domain[1]}, smooth] {{{expr}}};\n"
 
     tikz += """\\end{axis}
 \\end{tikzpicture}"""
@@ -281,7 +283,7 @@ def accumulation_graph(
         f_points: Points defining f(t) as piecewise linear
         shade_regions: Optional list of regions to shade, each with:
             - "x_start", "x_end": x bounds
-            - "color": fill color (default "blue!20")
+            - "color": fill color (default "gray!30")
             - "above": True if shading above x-axis region
         x_range, y_range: Axis bounds
     """
@@ -303,17 +305,14 @@ def accumulation_graph(
 
     coords = " ".join([f"({p[0]},{p[1]})" for p in f_points])
 
-    tikz = f"""\\begin{{tikzpicture}}[scale=0.75]
+    tikz = f"""\\begin{{tikzpicture}}
 \\begin{{axis}}[
-    axis lines=middle,
-    xlabel={{$t$}},
+{AXIS_STYLE}    xlabel={{$t$}},
     ylabel={{$y = f(t)$}},
     xmin={xmin}, xmax={xmax},
     ymin={ymin}, ymax={ymax},
-    grid=major,
-    grid style={{gray!30}},
-    width=10cm,
-    height=6cm,
+    width=3.9in,
+    height=2.7in,
 ]
 """
 
@@ -322,13 +321,13 @@ def accumulation_graph(
         for region in shade_regions:
             x_start = region.get("x_start", xmin)
             x_end = region.get("x_end", xmax)
-            color = region.get("color", "blue!20")
+            color = region.get("color", "gray!30")
             # Find the relevant points for this region
             tikz += f"\\addplot[fill={color}, draw=none, domain={x_start}:{x_end}] {{0}} \\closedcycle;\n"
 
     # Add the function
-    tikz += f"\\addplot[thick, blue, mark=none] coordinates {{ {coords} }};\n"
-    tikz += f"\\addplot[only marks, mark=*, blue, mark size=2pt] coordinates {{ {coords} }};\n"
+    tikz += f"\\addplot[black, line width=1.1pt, mark=none] coordinates {{ {coords} }};\n"
+    tikz += f"\\addplot[only marks, mark=*, black, mark size=1.6pt] coordinates {{ {coords} }};\n"
 
     tikz += """\\end{axis}
 \\end{tikzpicture}"""
